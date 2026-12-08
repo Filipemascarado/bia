@@ -1,5 +1,8 @@
 FROM public.ecr.aws/docker/library/node:24.18.0-slim
-RUN npm install -g npm@11 --loglevel=error
+# RUN npm install -g npm@11 --loglevel=error
+
+# Desabilitar verificação SSL do npm temporariamente
+RUN npm config set strict-ssl false
 
 # Instalando curl
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
