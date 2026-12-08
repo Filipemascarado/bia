@@ -15,7 +15,7 @@
         "AWS_PROFILE": "formacaoaws"
       }
     }
-},
+  },
   "tools": [
     "*"
   ],
@@ -36,7 +36,16 @@
       {
         "capability": "fs_read",
         "effect": "allow"
+      },
+      {
+        "capability": "skill",
+        "effect": "allow"
       }
     ]
+  },
+  "kiroUpgrade": {
+    "revision": 3,
+    "fingerprint": "sha256:c0c5e8b5d6d5e6ad44a5e6331efc3c3a92de4a6da4d12dd407b2c5263a06b17b",
+    "source": "sha256:e51a44ec43d1cbf0f528f07693a08bbdb6e0573bd11519bcfc612d5d86a55919"
   }
 }
