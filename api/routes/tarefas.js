@@ -51,4 +51,13 @@ module.exports = (app) => {
         next(err);
       }
     });
+
+  app.route("/api/tarefas/stats/priority")
+    .get(async (req, res, next) => {
+      try {
+        await controller.getStatsByPriority(req, res);
+      } catch (err) {
+        next(err);
+      }
+    });
 };

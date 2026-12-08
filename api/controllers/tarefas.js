@@ -159,5 +159,35 @@ module.exports = () => {
     }
   };
 
+  controller.getStatsByPriority = async (req, res) => {
+    try {
+      const { Tarefas } = await initializeModels();
+      const data = await Tarefas.findAll();
+
+      // Agrupar por prioridade
+      const stats = data.reduce((acc, task) => {
+        const prioridade = task.importante ? 'Alta' : 'Normal';
+        if (!acc[prioridade]) {
+          acc[prioridade] = 0;
+        }
+        acc[prioridade]++;
+        return acc;
+      }, {});
+
+      // Formatar para o gráfico
+      const formattedStats = Object.entries(stats).map(([prioridade, count]) => ({
+        prioridade,
+        count,
+        fill: prioridade === 'Alta' ? '#ef4444' : '#10b981'
+      }));
+
+      res.send(formattedStats);
+    } catch (err) {
+      res.status(500).send({
+        message: err.message || "Erro ao buscar estatísticas.",
+      });
+    }
+  };
+
   return controller;
 };
