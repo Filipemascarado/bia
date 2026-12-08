@@ -47,55 +47,14 @@
   "permissions": {
     "rules": [
       {
-        "capability": "shell",
-        "match": [
-          "git add",
-          "git commit",
-          "git push",
-          "git checkout",
-          "git status",
-          "git branch",
-          "git log",
-          "git worktree",
-          "gh pr create",
-          "cd",
-          "pwd",
-          "ls",
-          "mv"
-        ],
+        "capability": "fs_read",
         "effect": "allow"
-      },
-      {
-        "capability": "shell",
-        "match": [
-          "*"
-        ],
-        "effect": "deny",
-        "exclude": [
-          "gh pr create",
-          "git add",
-          "git branch",
-          "git checkout",
-          "git commit",
-          "git log",
-          "git push",
-          "git status",
-          "git worktree",
-          "cd",
-          "pwd",
-          "ls",
-          "mv"
-        ]
       },
       {
         "capability": "fs_write",
         "match": [
           ".kiro/**"
         ],
-        "effect": "allow"
-      },
-      {
-        "capability": "fs_read",
         "effect": "allow"
       },
       {
