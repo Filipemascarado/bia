@@ -12,7 +12,7 @@
         "AWS_REGION=us-east-1"
       ],
       "env": {
-        "AWS_PROFILE": "formacaoaws"
+        "AWS_PROFILE": "fundamentos"
       }
     }
   },
