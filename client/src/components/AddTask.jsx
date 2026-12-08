@@ -1,11 +1,18 @@
 import React, { useState } from "react";
+import DatePicker from "react-datepicker";
+import "react-datepicker/dist/react-datepicker.css";
 import Modal from "./Modal";
 
 const AddTask = ({ onAdd }) => {
   const [titulo, setTitulo] = useState("");
-  const [dia, setDia] = useState("");
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const [importante, setImportante] = useState(false);
   const [showModal, setShowModal] = useState(false);
+
+  // Função para converter data para string no formato DD/MM/YYYY
+  const dateToString = (date) => {
+    return date.toLocaleDateString('pt-BR');
+  };
 
   const onSubmit = (e) => {
     e.preventDefault();
@@ -17,12 +24,12 @@ const AddTask = ({ onAdd }) => {
 
     onAdd({ 
       titulo: titulo.trim(), 
-      dia_atividade: dia || new Date().toLocaleDateString('pt-BR'), 
+      dia_atividade: dateToString(selectedDate), 
       importante 
     });
 
     setTitulo("");
-    setDia("");
+    setSelectedDate(new Date());
     setImportante(false);
   };
 
@@ -40,11 +47,13 @@ const AddTask = ({ onAdd }) => {
       
       <div className="form-control">
         <label>Data/Prazo</label>
-        <input
-          type="text"
-          placeholder="Quando?"
-          value={dia}
-          onChange={(e) => setDia(e.target.value)}
+        <DatePicker
+          selected={selectedDate}
+          onChange={(date) => setSelectedDate(date)}
+          dateFormat="dd/MM/yyyy"
+          className="date-picker-input"
+          placeholderText="Selecione a data"
+          locale="pt-BR"
         />
       </div>
       

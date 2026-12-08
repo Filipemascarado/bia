@@ -1188,3 +1188,104 @@ footer {
     font-size: 0.75rem;
   }
 }
+
+/* ========================================
+   DATE PICKER STYLES (feat-001)
+   ======================================== */
+
+/* DatePicker customizado */
+.date-picker-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease;
+  cursor: pointer;
+}
+
+.date-picker-input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+
+/* Customização do calendário do react-datepicker */
+.react-datepicker-wrapper {
+  width: 100%;
+}
+
+.react-datepicker {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  background: var(--bg-card);
+}
+
+.react-datepicker__header {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 8px 8px 0 0;
+  padding-top: 0.5rem;
+}
+
+.react-datepicker__current-month {
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.react-datepicker__day-name {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.react-datepicker__day {
+  color: var(--text-primary);
+  border-radius: 4px;
+  font-size: 0.875rem;
+}
+
+.react-datepicker__day:hover {
+  background: var(--bg-secondary);
+}
+
+.react-datepicker__day--selected {
+  background: var(--accent-primary) !important;
+  color: white !important;
+}
+
+.react-datepicker__day--keyboard-selected {
+  background: var(--accent-primary);
+  color: white;
+}
+
+.react-datepicker__day--disabled {
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
+
+.react-datepicker__navigation {
+  top: 0.5rem;
+}
+
+.react-datepicker__navigation-icon::before {
+  border-color: var(--text-primary);
+}
+
+.react-datepicker__navigation:hover *::before {
+  border-color: var(--accent-primary);
+}
+
+/* Responsivo para mobile */
+@media (max-width: 640px) {
+  .react-datepicker {
+    font-size: 0.875rem;
+  }
+  
+  .date-picker-input {
+    font-size: 1rem; /* Previne zoom em iOS */
+  }
+}
