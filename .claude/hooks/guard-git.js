@@ -26,7 +26,8 @@ process.stdin.on('end', () => {
       if (/(--force\b|--force-with-lease\b|\s-f\b)/.test(c)) {
         block('git push com --force não é permitido neste projeto.');
       }
-      if (/\bmain\b/.test(c)) {
+      // `main` como destino (main, :main, +main, refs/heads/main), sem casar `ia-main`
+      if (/(^|[\s:+'"]|refs\/heads\/)main($|[\s:'"])/.test(c)) {
         block('push para `main` não é permitido. O fluxo usa feature/* -> ia-main.');
       }
     }
