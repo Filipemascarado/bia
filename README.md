@@ -9,3 +9,13 @@
 docker compose exec server bash -c 'npx sequelize db:migrate'
 ```
 
+
+#### Subir o ambiente local do zero ####
+```
+docker compose up -d --build
+docker compose exec server bash -c 'npx sequelize db:migrate'
+```
+Acesse http://localhost:3001. O front-end local já é compilado apontando para `http://localhost:3001` (build arg `VITE_API_URL` no `compose.yml`).
+
+Os dados ficam no volume `bia_db` e sobrevivem a `docker compose down` e `up -d`.
+**Não use `docker compose down -v`** (nem `docker volume prune`): isso apaga o volume e os dados.

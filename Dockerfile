@@ -21,7 +21,9 @@ RUN cd client && npm install --legacy-peer-deps --loglevel=error
 COPY . .
 
 # Build do front-end com Vite
-RUN cd client && VITE_API_URL=https://formacaoaws.dadosiautomacao.com.br npm run build
+# URL da API embutida no front-end. Padrão = produção (pipeline); o compose.yml sobrescreve para o ambiente local
+ARG VITE_API_URL=https://formacaoaws.dadosiautomacao.com.br
+RUN cd client && VITE_API_URL=$VITE_API_URL npm run build
 
 # Limpeza das dependências de desenvolvimento do client para reduzir tamanho
 RUN cd client && npm prune --production && rm -rf node_modules/.cache

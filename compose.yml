@@ -1,6 +1,10 @@
 services:
   server:
-    build: .
+    build:
+      context: .
+      args:
+        # Front-end local deve falar com a API local (e não com produção)
+        VITE_API_URL: http://localhost:3001
     container_name: bia
     ports:
       - 3001:8080
