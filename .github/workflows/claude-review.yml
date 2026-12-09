@@ -1,0 +1,33 @@
+name: Claude Code Review
+
+# Requer o secret ANTHROPIC_API_KEY no repositório (Settings > Secrets and variables > Actions)
+# e o GitHub App do Claude instalado: https://github.com/apps/claude
+
+on:
+  pull_request:
+    branches:
+      - ia-main
+    types: [opened, synchronize, reopened]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Revise este PR do projeto BIA (task em .claude/tasks). Verifique:
+            1. Os critérios de aceite da task correspondente foram atendidos?
+            2. Bugs, regressões e falta de testes.
+            3. Aderência às rules em .claude/rules (simplicidade, Dockerfile single-stage, sem Secrets Manager/Multi-AZ).
+            Responda com comentários objetivos no PR.

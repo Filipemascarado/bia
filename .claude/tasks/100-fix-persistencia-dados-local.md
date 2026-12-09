@@ -1,0 +1,171 @@
+# 100 - Diagnosticar e corrigir falta de persistência de dados no ambiente local
+
+## 🔧 Configuração Inicial (LEIA ANTES DE INICIAR)
+
+### Agent Responsável
+**dev** - Este agent deve iniciar a investigação e a implementação. Depois, **qa** valida contra os critérios de aceitação.
+
+### Branch Base
+**SEMPRE `ia-main`**
+
+### Worktree
+Esta task será implementada em worktree isolado, criado pelo harness do Claude Code (`isolation: worktree`) em `.claude/worktrees/`.
+Branch da task: `fix/100-fix-persistencia-dados-local`.
+
+---
+
+## ⚠️ CHECKLIST DE INÍCIO (OBRIGATÓRIO)
+
+Feito pelo **PO** antes de delegar:
+
+- [ ] Branch atual é `ia-main` e está atualizada (`git pull origin ia-main`)
+- [ ] Task movida para `.claude/tasks/doing/` com commit `move: task 100 para doing`
+
+Feito pelo **agent** ao iniciar:
+
+- [ ] Está em worktree isolado (não rodar `git worktree add`)
+- [ ] Branch confirmado: `git branch --show-current` → `fix/100-fix-persistencia-dados-local` (se não, `git branch -m fix/100-fix-persistencia-dados-local`)
+
+---
+
+## 📋 Tipo
+**fix** - Correção de defeito (investigação de causa raiz + correção)
+
+## 📝 Resumo
+Quando a aplicação roda localmente (Docker Compose), os dados criados (tarefas) não persistem. Descobrir a causa raiz e corrigir se a causa for clara.
+
+## 📖 Descrição
+Como desenvolvedor/aluno do BIA, eu quero que as tarefas criadas no ambiente local continuem existindo após reiniciar os containers, para que eu possa desenvolver e testar sem perder dados.
+
+### Contexto conhecido
+- Stack: Node/Express + Sequelize + PostgreSQL via `compose.yml` (serviços `server`, `database`, `redis`).
+- `compose.yml`: o banco expõe `5433:5432` e declara o volume nomeado `db` montado em `/var/lib/postgresql/data`. A imagem do banco é `postgres:17.1` (a documentação em `AmazonQ.md` cita PostgreSQL 16.1; verificar se há divergência relevante).
+- `config/database.js`: fallback de host `127.0.0.1` e porta `5433`; dentro do container, o `server` usa `DB_HOST=database` e `DB_PORT=5432`.
+- Rotas de apoio: `/api/versao` (sem banco) e `/api/tarefas` (usa banco).
+
+### Hipóteses a investigar (não exaustivo; registrar o resultado de cada uma)
+1. Volume do Docker: o volume `db` está sendo criado/montado corretamente? Alguém usa `docker compose down -v` ou `docker volume prune`? O diretório de dados é o certo para a versão da imagem?
+2. Migrations não executadas (`docker compose exec server bash -c 'npx sequelize db:migrate'`) ou executadas contra outro banco.
+3. Conexão apontando para outro banco: aplicação local fora do Docker (porta 5433 do host) versus aplicação no container (`database:5432`); variáveis de ambiente (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PWD`) e `config/database.js`.
+4. Rotas de criação/atualização em `api/` (controllers e models): o `create` realmente grava, usa `await`, trata erros, e o front-end envia o payload correto?
+5. Cache (redis/valkey) servindo listagem antiga, mascarando dados gravados.
+6. Seeds ou `sync({ force: true })` recriando tabelas a cada subida da aplicação.
+7. Outras causas encontradas durante a investigação.
+
+## ✅ Critérios de Aceitação
+
+### Diagnóstico
+- [ ] Causa raiz identificada e documentada (seção "Resultado do Diagnóstico" desta task, com evidências: comandos executados e saídas relevantes)
+- [ ] Cada hipótese acima marcada como "confirmada" ou "descartada" com justificativa
+
+### Funcionalidades Principais
+- [ ] Criar uma tarefa pela UI (`http://localhost:3001`) e vê-la listada em `/api/tarefas`
+- [ ] Executar `docker compose down` seguido de `docker compose up -d`: a tarefa criada continua listada (UI e `/api/tarefas`)
+- [ ] Reiniciar apenas o container da aplicação (`docker compose restart server`): a tarefa continua existindo
+- [ ] Os passos para subir o ambiente do zero (incluindo migrations) funcionam em sequência documentada e sem erro
+- [ ] `docker volume ls` mostra o volume do banco e ele é reutilizado entre `down` e `up`
+
+### Integração
+- [ ] Se a causa for configuração (compose, variáveis, migrations), a correção fica no repositório (sem passos manuais ocultos)
+- [ ] Se a causa for código, a correção inclui teste automatizado que a cobre
+- [ ] Se a causa NÃO for clara ou exigir decisão de produto/infra, **parar e devolver ao PO** com o diagnóstico e as opções, sem implementar correção especulativa
+
+## 🧪 Testes
+- [ ] Reproduzir o problema antes da correção (registrar passos e resultado)
+- [ ] Validar cenário de sucesso: criar, reiniciar (`down` + `up -d`), conferir persistência
+- [ ] Validar que `docker compose down -v` apaga os dados (comportamento esperado, documentar no README/diagnóstico se for a causa)
+- [ ] `npm test` passando
+- [ ] QA: validar os critérios de aceitação via UI e health check `/api/versao`
+
+## 📚 Definição de Pronto (DoD)
+- [ ] Causa raiz documentada
+- [ ] Correção implementada e testada (ou devolução justificada ao PO)
+- [ ] Todos os itens do checklist marcados ✅
+- [ ] Commits descritivos e frequentes
+- [ ] Push do branch realizado
+- [ ] Código segue padrões do projeto (simplicidade para alunos)
+- [ ] Documentação atualizada (README, se houver passo necessário para o aluno)
+
+---
+
+## 🎯 CHECKLIST DE IMPLEMENTAÇÃO (MARCAR DURANTE O TRABALHO)
+
+### Configuração
+- [ ] Worktree isolado e branch correto confirmados
+- [ ] Ambiente de desenvolvimento configurado no worktree
+- [ ] Dependências instaladas (`npm install`, se necessário)
+
+### Desenvolvimento (dev)
+- [ ] Reproduzir o problema localmente com `docker compose up -d`
+- [ ] Inspecionar `compose.yml`, `config/database.js`, `database/` (migrations/seeds) e rotas/controllers/models em `api/`
+- [ ] Inspecionar volume (`docker volume ls`, `docker volume inspect`) e logs dos containers
+- [ ] Conferir diretamente no banco (`docker compose exec database psql -U postgres -d bia`) se os registros existem
+- [ ] Preencher a seção "Resultado do Diagnóstico" desta task
+- [ ] Implementar a correção (se a causa for clara)
+
+### Testes
+- [ ] Testes unitários implementados (se a causa for código)
+- [ ] Testes manuais: criar tarefa, `down` + `up -d`, conferir persistência
+- [ ] Cenários de erro testados (ex.: migrations ausentes, banco indisponível)
+
+### Validação (qa)
+- [ ] QA executou os critérios de aceitação em ambiente local limpo
+- [ ] QA registrou o resultado (aprovado/reprovado) e devolveu ao PO
+
+### Finalização
+- [ ] Código revisado
+- [ ] Commits finalizados com mensagens descritivas
+- [ ] Push do branch realizado
+- [ ] Todos os itens acima marcados ✅
+
+---
+
+## 🔍 Resultado do Diagnóstico (preencher pelo dev)
+
+- Causa raiz: _(pendente)_
+- Evidências: _(pendente)_
+- Hipóteses confirmadas/descartadas: _(pendente)_
+- Correção aplicada: _(pendente)_
+
+---
+
+## ⚠️ FINALIZAÇÃO DA TASK (OBRIGATÓRIO)
+
+Quando o agent concluir a implementação:
+
+1. Confirmar branch: `git branch --show-current` → `fix/100-fix-persistencia-dados-local`
+2. Commit e push final:
+   ```bash
+   git add .
+   git commit -m "fix: finaliza implementação da task 100"
+   git push origin fix/100-fix-persistencia-dados-local
+   ```
+3. **Devolver ao PO** informando: caminho absoluto do worktree, branch, resumo, resultado dos testes e próximo agent (dev → qa → PO).
+
+**⚠️ NÃO REMOVER O WORKTREE. Apenas o PO faz isso após o PR ser mergeado.**
+
+---
+
+## 🎯 ENCERRAMENTO PELO PO (QUANDO NOTIFICADO)
+
+1. **Revisão:** entrar no worktree, conferir checklist completo, rodar `npm test`.
+2. **Aprovação do usuário** antes de qualquer push/PR.
+3. **Mover para done:** `mv .claude/tasks/doing/100-fix-persistencia-dados-local.md .claude/tasks/done/`, commit `move: task 100 para done` e push na `ia-main`.
+4. **Abrir PR** do branch da feature: `gh pr create --base ia-main --title "100: fix persistência de dados local" --body "Closes task 100"`
+5. **Após o merge:** `git worktree remove <caminho-do-worktree>`, `git worktree prune`, (opcional) `git branch -d fix/100-fix-persistencia-dados-local`.
+
+---
+
+## 📊 Notas Técnicas
+- Não alterar o Dockerfile sem seguir `.claude/rules/dockerfile.md` (single stage, simplicidade).
+- Não incluir recursos avançados (Secrets Manager etc.) na solução; manter simples para alunos.
+- Não commitar credenciais; as do `compose.yml` são apenas de desenvolvimento.
+
+## 💼 Valor de Negócio
+**Alto** - Perder dados a cada reinício prejudica o aprendizado e os testes locais dos alunos.
+
+## 🎯 Estimativa
+**3 Story Points** - Investigação de causa raiz com possível ajuste de configuração ou código.
+
+## 🔗 Dependências
+Nenhuma. Requer Docker e Docker Compose disponíveis no ambiente de execução do dev.

@@ -35,3 +35,6 @@ yarn-error.log*
 
 #mcp local
 .mcp.json
+
+.claude/worktrees/
+.claude/settings.local.json
