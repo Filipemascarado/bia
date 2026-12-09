@@ -188,3 +188,5 @@ Nenhuma. Requer Docker e Docker Compose disponíveis no ambiente de execução d
 - **QA:** APROVADO com ressalva (UI no navegador e `down -v` não testados). Evidência: bundle servido sem a URL de produção e persistência validada por API com `restart` e `down` + `up -d`.
 - **Testes:** `jest tests/unit` — 2 suítes, 16 testes passando. (`npm test` falha neste Windows por causa do `&` no caminho do diretório.)
 - **Itens em aberto aceitos pelo usuário:** teste de `down -v`; verificação manual da UI; QA em ambiente limpo. Por isso os itens "Todos os itens do checklist marcados" ficam desmarcados.
+- **Merge:** PR #4 (`fix/100-fix-persistencia-dados-local` -> `ia-main`), commit `d6cff23`, confirmado via git em 09/12/2026.
+- **Ressalva sobre os critérios de UI:** os critérios que citam a UI (criar tarefa pela UI; listagem na UI após `down` + `up -d`) estão marcados, mas só foram comprovados via API e inspeção do bundle, não no navegador.
