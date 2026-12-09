@@ -41,13 +41,33 @@ O `.claude/agents/devops.md` não define profile. Nesta task:
 
 ---
 
+## Inventário inicial (CloudShell, us-east-1, 2026-12-09)
+
+Execução da task: Claude Code **na `bia-dev`** (role `role-acesso-ssm`). Nela não se usa `--profile fundamentos` nem `aws login`; esse bloqueio vale só para o Windows.
+
+| Item | Situação | Ação na task |
+|---|---|---|
+| Conta | `072875453389` (inventário feito como root) | Confirmar com `sts get-caller-identity` |
+| `bia-dev` | `t3.micro`, `us-east-1a`, `role-acesso-ssm`, SG `bia-dev` (3001 aberta). Ligada pelo usuário após o inventário | Verificar Docker |
+| `bia-web` | 80 aberta para `0.0.0.0/0` | Reaproveitar |
+| `bia-db` | 5432 a partir de `bia-dev` e `bia-ec2` | Incluir `bia-web` ("acesso vindo de bia-web") |
+| Roles | `ecsInstanceRole`, `ecsTaskExecutionRole`, `role-acesso-ssm` (ECR PowerUser, EC2, ECS, RDS, SSM) | Reaproveitar |
+| ECR | repositório `bia` | Reaproveitar |
+| RDS | nenhuma instância | Criar |
+| ECS | `cluster-bia-alb` com `service-bia-alb` e `service-bia-alb-dev`; `task-def-bia` (revisões 2 a 6) | Criar `cluster-bia` e `service-bia`; não alterar o `cluster-bia-alb` |
+| Rede | VPC default `vpc-00d1c82d420be6d4a` | Usar a zona A |
+
+Não verificado: load balancers, NAT gateways e Elastic IPs (possível cobrança).
+
+---
+
 ## Decisões do usuário
 
 Estas respostas definem o escopo. **Não são aprovação para executar**: as paradas e confirmações da task continuam valendo.
 
 | Tema | Decisão |
 |---|---|
-| Conta AWS | A `072875453389` fixa no repositório **não é do usuário** e nunca deve ser usada |
+| Conta AWS | A `072875453389`, fixa no repositório, **é do usuário** (correção dele à resposta anterior). Confirmar com `sts get-caller-identity` antes de usar |
 | Banco | Não há RDS. Criar um, o mais simples possível, para teste (exceção autorizada à rule "não criar RDS") |
 | Cluster | Uma única EC2 `t3.micro`, minimum healthy 0% e maximum 100% (indisponibilidade curta aceita), sem ALB |
 | Acesso | Porta 80 aberta para `0.0.0.0/0`, sem Elastic IP |
@@ -142,7 +162,7 @@ Apenas `describe`, `list` e `get`. Nada é criado, alterado ou removido.
 - [ ] Conferir se a role da `bia-dev` permite push no ECR; se não, propor o ajuste e pedir confirmação
 - [ ] **PARADA:** apresentar o diff do `Dockerfile` e a lista de recursos a criar/alterar, e aguardar OK
 
-**Conta e scripts:** não usar `build.sh` nem `deploy.sh` (conta errada fixa e, no segundo, cluster com ALB). Rodar `docker build`, `docker tag` e `docker push` direto na `bia-dev`, com o ID da conta do usuário. Se `scripts/ecs-deploy.sh` for usado, passar `ECR_REPO=<conta-do-usuário>.dkr.ecr.us-east-1.amazonaws.com/bia`. Nenhum desses arquivos precisa ser alterado. O `buildspec.yml` não é tocado.
+**Conta e scripts:** não usar `deploy.sh` (aponta para cluster com ALB). Rodar `docker build`, `docker tag` e `docker push` direto na `bia-dev`, com o ID da conta do usuário. Se `scripts/ecs-deploy.sh` for usado, passar `ECR_REPO=<conta-do-usuário>.dkr.ecr.us-east-1.amazonaws.com/bia`. Nenhum desses arquivos precisa ser alterado. O `buildspec.yml` não é tocado.
 
 ### Etapa 3 - Lançamento por HTTP
 **Cada criação, alteração ou remoção de recurso exige confirmação do usuário antes**, informando ação, recurso-alvo e se gera custo. O aceite dos custos precisa estar registrado em "Pendente".
