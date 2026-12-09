@@ -18,8 +18,8 @@ Branch da task: `fix/100-fix-persistencia-dados-local`.
 
 Feito pelo **PO** antes de delegar:
 
-- [ ] Branch atual é `ia-main` e está atualizada (`git pull origin ia-main`)
-- [ ] Task movida para `.claude/tasks/doing/` com commit `move: task 100 para doing`
+- [x] Branch atual é `ia-main` e está atualizada (`git pull origin ia-main`)
+- [x] Task movida para `.claude/tasks/doing/` com commit `move: task 100 para doing`
 
 Feito pelo **agent** ao iniciar:
 
@@ -67,22 +67,22 @@ Como desenvolvedor/aluno do BIA, eu quero que as tarefas criadas no ambiente loc
 
 ### Integração
 - [x] Se a causa for configuração (compose, variáveis, migrations), a correção fica no repositório (sem passos manuais ocultos)
-- [ ] Se a causa for código, a correção inclui teste automatizado que a cobre
-- [ ] Se a causa NÃO for clara ou exigir decisão de produto/infra, **parar e devolver ao PO** com o diagnóstico e as opções, sem implementar correção especulativa
+- [x] Se a causa for código, a correção inclui teste automatizado que a cobre — N/A: a causa é de configuração (build arg do front), não de código
+- [x] Se a causa NÃO for clara ou exigir decisão de produto/infra, **parar e devolver ao PO** com o diagnóstico e as opções, sem implementar correção especulativa — N/A: causa clara e corrigida
 
 ## 🧪 Testes
 - [x] Reproduzir o problema antes da correção (registrar passos e resultado)
 - [x] Validar cenário de sucesso: criar, reiniciar (`down` + `up -d`), conferir persistência
-- [ ] Validar que `docker compose down -v` apaga os dados (comportamento esperado, documentar no README/diagnóstico se for a causa)
+- [ ] Validar que `docker compose down -v` apaga os dados (comportamento esperado, documentar no README/diagnóstico se for a causa) — **NÃO TESTADO** (evitado de propósito no projeto `bia`; documentado no README)
 - [x] `npm test` passando
-- [ ] QA: validar os critérios de aceitação via UI e health check `/api/versao`
+- [ ] QA: validar os critérios de aceitação via UI e health check `/api/versao` — QA validou health check e API; **UI no navegador não testada** (Playwright MCP indisponível). Aceito pelo usuário com evidência do bundle
 
 ## 📚 Definição de Pronto (DoD)
 - [x] Causa raiz documentada
 - [x] Correção implementada e testada (ou devolução justificada ao PO)
 - [ ] Todos os itens do checklist marcados ✅
-- [ ] Commits descritivos e frequentes
-- [ ] Push do branch realizado
+- [x] Commits descritivos e frequentes
+- [x] Push do branch realizado
 - [x] Código segue padrões do projeto (simplicidade para alunos)
 - [x] Documentação atualizada (README, se houver passo necessário para o aluno)
 
@@ -109,13 +109,13 @@ Como desenvolvedor/aluno do BIA, eu quero que as tarefas criadas no ambiente loc
 - [x] Cenários de erro testados (ex.: migrations ausentes, banco indisponível)
 
 ### Validação (qa)
-- [ ] QA executou os critérios de aceitação em ambiente local limpo
-- [ ] QA registrou o resultado (aprovado/reprovado) e devolveu ao PO
+- [ ] QA executou os critérios de aceitação em ambiente local limpo — executado no ambiente local existente (projeto `bia`), não em ambiente limpo
+- [x] QA registrou o resultado (aprovado/reprovado) e devolveu ao PO
 
 ### Finalização
-- [ ] Código revisado
-- [ ] Commits finalizados com mensagens descritivas
-- [ ] Push do branch realizado
+- [x] Código revisado
+- [x] Commits finalizados com mensagens descritivas
+- [x] Push do branch realizado
 - [ ] Todos os itens acima marcados ✅
 
 ---
@@ -180,3 +180,11 @@ Quando o agent concluir a implementação:
 
 ## 🔗 Dependências
 Nenhuma. Requer Docker e Docker Compose disponíveis no ambiente de execução do dev.
+
+---
+
+## ✅ Encerramento pelo PO
+
+- **QA:** APROVADO com ressalva (UI no navegador e `down -v` não testados). Evidência: bundle servido sem a URL de produção e persistência validada por API com `restart` e `down` + `up -d`.
+- **Testes:** `jest tests/unit` — 2 suítes, 16 testes passando. (`npm test` falha neste Windows por causa do `&` no caminho do diretório.)
+- **Itens em aberto aceitos pelo usuário:** teste de `down -v`; verificação manual da UI; QA em ambiente limpo. Por isso os itens "Todos os itens do checklist marcados" ficam desmarcados.
